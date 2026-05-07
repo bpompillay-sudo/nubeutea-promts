@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clase Interactiva: ChatGPT vs Gemini</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ================= VARIABLES & GLOBALES ================= */
+        :root {
+            --bg-color: #f8fafc;
+            --gpt-color: #10a37f;
+            --gemini-color: #4f46e5;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 0.03) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 0.03) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 0.03) 0, transparent 50%);
+            background-attachment: fixed;
+            scroll-behavior: smooth;
+            color: #334155;
+            overflow-x: hidden;
+        }
+
+        /* ================= COMPONENTES VISUALES ================= */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .hover-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hover-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Degradados animados para las IA */
+        .grad-gpt {
+            background: linear-gradient(135deg, #10a37f 0%, #065f46 100%);
+        }
+
+        .grad-gemini {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+        }
+
+        /* Animaciones Fade In Up */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Estilo Terminal para Prompts */
+        .terminal-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: monospace;
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+            border: 1px solid #1e293b;
+        }
+
+        /* ================= MODO IMPRESIÓN (PDF) ================= */
+        @media print {
+            body {
+                background: white !important;
+                background-image: none !important;
+                color: black !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            #main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 0 !important;
+            }
+
+            section {
+                page-break-inside: avoid;
+                padding: 2rem 0 !important;
+                min-height: auto !important;
+            }
+
+            .print-break-avoid {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            .shadow-lg,
+            .shadow-xl,
+            .hover-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                transform: none !important;
+            }
+
+            .glass-panel {
+                background: white !important;
+                border: none !important;
+            }
+
+            .terminal-block {
+                background: #f8fafc !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            h1,
+            h2,
+            h3 {
+                color: #0f172a !important;
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body class="flex">
+
+    <!-- ================= NAVEGACIÓN LATERAL ================= -->
+    <aside id="sidebar"
+        class="no-print w-72 h-screen fixed left-0 top-0 glass-panel border-r border-slate-200 flex flex-col z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-slate-800 p-2 rounded-xl text-white shadow-md">
+                    <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+                <h2 class="font-bold text-xl text-slate-800">Clase IA</h2>
+            </div>
+            <button id="closeSidebar" class="lg:hidden text-slate-500"><i data-lucide="x"></i></button>
+        </div>
+
+        <nav class="flex-grow overflow-y-auto p-4 custom-scrollbar">
+            <ul class="space-y-1 text-sm font-medium text-slate-600">
+                <li><a href="#portada"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="home" class="w-4 h-4"></i> Portada</a></li>
+                <li><a href="#intro"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="lightbulb" class="w-4 h-4"></i> Intro a la IA Generativa</a></li>
+                <li><a href="#herramientas"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="bot" class="w-4 h-4"></i> Herramientas</a></li>
+                <li><a href="#comparativa"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="git-compare" class="w-4 h-4"></i> Tabla Comparativa</a></li>
+                <li><a href="#prompts"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="terminal-square" class="w-4 h-4"></i> Diseño de Prompts</a></li>
+                <li><a href="#ejemplos"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="beaker" class="w-4 h-4"></i> Ejemplos Reales</a></li>
+                <li><a href="#batalla"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="swords" class="w-4 h-4"></i> Batalla de IA</a></li>
+                <li><a href="#cuando-usar"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="help-circle" class="w-4 h-4"></i> ¿Cuál usar?</a></li>
+                <li><a href="#conclusion"
+                        class="nav-link block px-4 py-2.5 rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-3"><i
+                            data-lucide="award" class="w-4 h-4"></i> Conclusión</a></li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-slate-200">
+            <button onclick="window.print()"
+                class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-xl font-bold transition-all shadow-md active:scale-95">
+                <i data-lucide="printer" class="w-4 h-4"></i> Exportar a PDF
+            </button>
+        </div>
+    </aside>
+
+    <!-- Navbar Móvil -->
+    <div
+        class="no-print lg:hidden fixed top-0 w-full glass-panel z-30 p-4 border-b border-slate-200 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="bg-slate-800 p-1.5 rounded-lg text-white"><i data-lucide="cpu" class="w-5 h-5"></i></div>
+            <h2 class="font-bold text-lg">Clase IA</h2>
+        </div>
+        <button id="openSidebar" class="p-2 text-slate-600 bg-slate-100 rounded-lg"><i data-lucide="menu"></i></button>
+    </div>
+
+    <!-- ================= CONTENIDO PRINCIPAL ================= -->
+    <main id="main-content" class="flex-grow lg:ml-72 p-6 md:p-12 lg:p-20 pt-24 lg:pt-20">
+
+        <!-- 1. PORTADA DINÁMICA -->
+        <section id="portada" class="min-h-[85vh] flex flex-col justify-center relative mb-20 fade-in-up">
+            <div
+                class="absolute top-0 right-0 w-96 h-96 bg-blue-300 rounded-full blur-[150px] opacity-30 -z-10 no-print">
+            </div>
+            <div
+                class="absolute bottom-0 left-0 w-96 h-96 bg-emerald-300 rounded-full blur-[150px] opacity-30 -z-10 no-print">
+            </div>
+
+            <div
+                class="bg-slate-100 text-slate-700 text-sm font-bold px-4 py-1.5 rounded-full inline-flex items-center w-max mb-6 border border-slate-200 shadow-sm print-break-avoid">
+                <i data-lucide="graduation-cap" class="w-4 h-4 mr-2"></i>
+            </div>
+
+            <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 leading-[1.1] mb-6 tracking-tight">
+                ChatGPT <span class="text-slate-400 font-light italic">vs</span> Gemini
+            </h1>
+            <h2 class="text-2xl md:text-3xl font-semibold text-slate-700 mb-8 max-w-3xl">
+                Cuándo usar cada herramienta y cómo diseñar prompts efectivos.
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center print-break-avoid">
+                <div class="glass-panel p-8 rounded-3xl shadow-lg border border-white relative hover-card">
+                    <h3 class="text-xl font-bold text-slate-800 mb-3 flex items-center"><i data-lucide="target"
+                            class="w-6 h-6 text-blue-500 mr-2"></i> Objetivo de la Sesión</h3>
+                    <p class="text-slate-600">Aprenderás a identificar en qué situaciones usar cada IA, comprenderás sus
+                        fortalezas y desarrollarás pensamiento crítico mediante el diseño profesional de "prompts"
+                        (instrucciones).</p>
+                    <div class="mt-6 flex gap-3 text-sm font-medium text-slate-500">
+                        <span class="flex items-center"><i data-lucide="clock" class="w-4 h-4 mr-1"></i> 1h 30m</span>
+                        <span class="flex items-center"><i data-lucide="bar-chart" class="w-4 h-4 mr-1"></i> Nivel:
+                            Intro</span>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-gradient-to-br from-emerald-50 to-blue-50 rounded-3xl p-6 shadow-md flex items-center justify-center h-64 border border-slate-200 relative overflow-hidden group">
+                    <i data-lucide="network"
+                        class="w-40 h-40 text-slate-200 absolute -right-10 -bottom-10 group-hover:scale-110 transition-transform duration-700"></i>
+                    <div
+                        class="bg-white/80 backdrop-blur p-4 rounded-xl shadow-sm text-center relative z-10 w-full max-w-xs">
+                        <p class="text-sm font-medium text-slate-600 italic"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INTRODUCCIÓN A LA IA GENERATIVA -->
+        <section id="intro" class="mb-24 fade-in-up">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-8 flex items-center">
+                <div class="bg-slate-100 p-2 rounded-xl mr-4"><i data-lucide="lightbulb"
+                        class="text-slate-600 w-8 h-8"></i></div> Introducción a la IA Generativa
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 print-break-avoid">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <i data-lucide="sparkles" class="w-8 h-8 text-amber-500 mb-4"></i>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">¿Qué es la IA Generativa?</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Sistemas capaces de crear texto, imágenes o código
+                        nuevo aprendiendo de patrones de datos masivos. No "buscan" respuestas, las
+                        <strong>construyen</strong> palabra por palabra.
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <i data-lucide="database" class="w-8 h-8 text-blue-500 mb-4"></i>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">¿Qué es un LLM?</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Modelos de Lenguaje Grande (Large Language
+                        Models). Son el cerebro detrás del chat. Ejemplos: GPT-4 (cerebro de ChatGPT) y Gemini Ultra
+                        (cerebro de Google Gemini).</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <i data-lucide="terminal-square" class="w-8 h-8 text-emerald-500 mb-4"></i>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">¿Qué es un Prompt?</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Es la instrucción o pregunta que escribes. Es el
+                        "código de programación" en lenguaje humano para dirigir el comportamiento de la IA.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover-card bg-slate-50">
+                    <i data-lucide="key" class="w-8 h-8 text-purple-500 mb-4"></i>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Diseño de Prompts</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">La habilidad de estructurar peticiones claras para
+                        evitar respuestas vagas o inventadas (alucinaciones). <strong>A mejor instrucción, mejor
+                            resultado.</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PRESENTACIÓN DE LAS HERRAMIENTAS -->
+        <section id="herramientas" class="mb-24 fade-in-up">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-10 text-center">Conoce a los Contendientes
+                (Actualización 2026)</h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 print-break-avoid">
+
+                <!-- ChatGPT -->
+                <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden hover-card relative">
+                    <div class="h-3 w-full grad-gpt"></div>
+                    <div class="p-8">
+                        <div class="flex items-center mb-6">
+                            <div
+                                class="w-12 h-12 rounded-full grad-gpt flex items-center justify-center text-white mr-4 shadow-md">
+                                <i data-lucide="message-square" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-slate-800">ChatGPT <span
+                                    class="text-sm font-normal text-slate-500">(OpenAI)</span></h3>
+                        </div>
+                        <ul class="space-y-4 text-sm text-slate-600">
+                            <li class="flex items-start"><i data-lucide="check"
+                                    class="w-5 h-5 text-emerald-500 mr-2 shrink-0"></i> <strong>Fortaleza
+                                    Analítica:</strong> Lidera en tareas de razonamiento lógico complejo, matemáticas y
+                                modelos que "piensan" antes de responder (serie o1/GPT-4o).</li>
+                            <li class="flex items-start"><i data-lucide="check"
+                                    class="w-5 h-5 text-emerald-500 mr-2 shrink-0"></i> <strong>Casos de Uso
+                                    Reales:</strong> Análisis avanzado de datos (Excel/CSV), generación y depuración de
+                                código, creación de "GPTs personalizados" para tareas específicas.</li>
+                            <li class="flex items-start"><i data-lucide="check"
+                                    class="w-5 h-5 text-emerald-500 mr-2 shrink-0"></i> <strong>Ventaja
+                                    Educativa:</strong> Mantiene el contexto de manera impecable en debates largos.
+                                Excelente para simulaciones de roles (ej. tutor socrático o preparación para
+                                entrevistas).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Gemini -->
+                <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden hover-card relative">
+                    <div class="h-3 w-full grad-gemini"></div>
+                    <div class="p-8">
+                        <div class="flex items-center mb-6">
+                            <div
+                                class="w-12 h-12 rounded-full grad-gemini flex items-center justify-center text-white mr-4 shadow-md">
+                                <i data-lucide="sparkles" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-slate-800">Gemini <span
+                                    class="text-sm font-normal text-slate-500">(Google)</span></h3>
+                        </div>
+                        <ul class="space-y-4 text-sm text-slate-600">
+                            <li class="flex items-start"><i data-lucide="check"
+                                    class="w-5 h-5 text-indigo-500 mr-2 shrink-0"></i> <strong>Ventana de Contexto
+                                    Masiva:</strong> Capaz de procesar millones de tokens a la vez. Puedes subir libros
+                                enteros, bases de datos masivas o videos de horas de duración.</li>
+                            <li class="flex items-start"><i data-lucide="check"
+                                    class="w-5 h-5 text-indigo-500 mr-2 shrink-0"></i> <strong>Casos de Uso
+                                    Reales:</strong> Revisión sistemática de literatura cruzando docenas de PDFs,
+                                extracción de datos de videos extensos, investigación con datos de la web en tiempo
+                                real.</li>
+                            <li class="flex items-start"><i data-lucide="check"
+                                    class="w-5 h-5 text-indigo-500 mr-2 shrink-0"></i> <strong>Integración:</strong>
+                                Conexión nativa con Google Docs, Drive y Sheets. Transforma la IA en un asistente de
+                                investigación que lee directo desde tus carpetas.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. TABLA COMPARATIVA -->
+        <section id="comparativa" class="mb-24 fade-in-up">
+            <h2 class="text-3xl font-bold text-slate-900 mb-8 flex items-center">
+                <div class="bg-slate-100 p-2 rounded-xl mr-4"><i data-lucide="git-compare"
+                        class="text-slate-600 w-6 h-6"></i></div> Análisis Comparativo Táctico
+            </h2>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-break-avoid">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 text-slate-600 text-sm uppercase tracking-wide border-b border-slate-200">
+                                <th class="p-4 font-semibold w-1/3">Criterio / Tarea</th>
+                                <th class="p-4 font-semibold text-emerald-700 w-1/3 border-l border-slate-200"><i
+                                        data-lucide="message-square" class="inline w-4 h-4 mr-1"></i> ChatGPT</th>
+                                <th class="p-4 font-semibold text-indigo-700 w-1/3 border-l border-slate-200"><i
+                                        data-lucide="sparkles" class="inline w-4 h-4 mr-1"></i> Gemini</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm text-slate-700 divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-4 font-medium flex items-center"><i data-lucide="palette"
+                                        class="w-4 h-4 mr-2 text-slate-400"></i> Creatividad y Estilo</td>
+                                <td class="p-4 border-l border-slate-100 font-bold text-emerald-600 bg-emerald-50/50">
+                                    Tono más natural, empático y con matices humanos complejos.</td>
+                                <td class="p-4 border-l border-slate-100">Tono más directo, periodístico y esquemático.
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-4 font-medium flex items-center"><i data-lucide="book-open"
+                                        class="w-4 h-4 mr-2 text-slate-400"></i> Lógica y Pensamiento Crítico</td>
+                                <td class="p-4 border-l border-slate-100 font-bold text-emerald-600 bg-emerald-50/50">
+                                    Líder en razonamiento deductivo y resolución de problemas paso a paso.</td>
+                                <td class="p-4 border-l border-slate-100">Excelente, pero ocasionalmente se precipita a
+                                    la conclusión.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-4 font-medium flex items-center"><i data-lucide="code"
+                                        class="w-4 h-4 mr-2 text-slate-400"></i> Programación y Datos</td>
+                                <td class="p-4 border-l border-slate-100">Ejecuta código internamente. Ideal para
+                                    procesar Excels con "Data Analysis".</td>
+                                <td class="p-4 border-l border-slate-100">Gran estructuración de código, destaca
+                                    integrando APIs de Google.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-4 font-medium flex items-center"><i data-lucide="globe"
+                                        class="w-4 h-4 mr-2 text-slate-400"></i> Investigación Web Activa</td>
+                                <td class="p-4 border-l border-slate-100">Busca en la red, pero el proceso es secuencial
+                                    y algo más lento.</td>
+                                <td class="p-4 border-l border-slate-100 font-bold text-indigo-600 bg-indigo-50/50">
+                                    Líder indiscutible. Acceso veloz al ecosistema Google Search y validación.</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-4 font-medium flex items-center"><i data-lucide="files"
+                                        class="w-4 h-4 mr-2 text-slate-400"></i> Procesamiento de Documentos</td>
+                                <td class="p-4 border-l border-slate-100">Excelente para 1 o 2 documentos detallados a
+                                    la vez.</td>
+                                <td class="p-4 border-l border-slate-100 font-bold text-indigo-600 bg-indigo-50/50">
+                                    Imbatible con volúmenes masivos (docenas de PDFs simultáneamente).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="p-4 font-medium flex items-center"><i data-lucide="video"
+                                        class="w-4 h-4 mr-2 text-slate-400"></i> Multimodalidad (Video/Imágenes)</td>
+                                <td class="p-4 border-l border-slate-100">Gran análisis de imágenes estáticas.</td>
+                                <td class="p-4 border-l border-slate-100 font-bold text-indigo-600 bg-indigo-50/50">
+                                    Nativo multimodal. Entiende videos de YouTube y audios directamente.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. DISEÑO DE PROMPTS -->
+        <section id="prompts" class="mb-24 fade-in-up">
+            <div
+                class="bg-slate-900 rounded-3xl p-8 md:p-12 shadow-xl relative overflow-hidden print-break-avoid text-white">
+                <div
+                    class="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full blur-[100px] opacity-20 no-print">
+                </div>
+
+                <h2 class="text-3xl font-bold mb-6 flex items-center"><i data-lucide="terminal-square"
+                        class="mr-3 text-indigo-400"></i> Ingeniería de Prompts</h2>
+                <p class="text-slate-300 mb-8 max-w-2xl">Un prompt efectivo elimina la ambigüedad. Para obtener
+                    resultados profesionales y no respuestas genéricas, debes estructurar tu petición usando 4 pilares y
+                    aplicar <strong>Prompting Iterativo</strong> (mejorar la instrucción paso a paso).</p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mb-10">
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                        <span class="block text-xs uppercase tracking-widest text-indigo-300 mb-2">Pilar 1</span>
+                        <h4 class="font-bold">Contexto / Rol</h4>
+                        <p class="text-xs text-slate-400 mt-2">"Actúa como un profesor..."</p>
+                    </div>
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                        <span class="block text-xs uppercase tracking-widest text-pink-300 mb-2">Pilar 2</span>
+                        <h4 class="font-bold">Tarea</h4>
+                        <p class="text-xs text-slate-400 mt-2">"Explica la célula..."</p>
+                    </div>
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                        <span class="block text-xs uppercase tracking-widest text-emerald-300 mb-2">Pilar 3</span>
+                        <h4 class="font-bold">Detalles / Tono</h4>
+                        <p class="text-xs text-slate-400 mt-2">"Usa lenguaje sencillo..."</p>
+                    </div>
+                    <div class="bg-white/10 p-4 rounded-xl border border-white/20">
+                        <span class="block text-xs uppercase tracking-widest text-amber-300 mb-2">Pilar 4</span>
+                        <h4 class="font-bold">Formato</h4>
+                        <p class="text-xs text-slate-400 mt-2">"En una tabla..."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. EJEMPLOS REALES Y COMPARATIVOS (ITERATIVOS) -->
+        <section id="ejemplos" class="mb-24 fade-in-up">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Evolución de Prompts: De Novato a Experto</h2>
+                <p class="text-slate-600 mt-4 max-w-3xl mx-auto">Observa cómo un requerimiento básico se transforma paso
+                    a paso (10 iteraciones) agregando los pilares de la ingeniería de prompts hasta lograr un resultado
+                    universitario impecable.</p>
+            </div>
+
+            <div class="space-y-12">
+
+                <!-- EJEMPLO 1: EXPLICACIÓN ACADÉMICA -->
+                <div class="bg-white p-6 md:p-10 rounded-3xl shadow-lg border border-slate-200 print-break-avoid">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 mb-8">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <div
+                                    class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                                    Desarrollo Profesional</div>
+                                <h3 class="text-2xl font-bold text-slate-800">Traducción Interdisciplinaria</h3>
+                            </div>
+                            <p class="text-slate-500 text-sm max-w-2xl mt-2"><strong class="text-slate-700">Objetivo
+                                    Pedagógico:</strong> Entrenar la adaptación del lenguaje técnico a otras
+                                profesiones. Comparar si ChatGPT o Gemini logran una mejor analogía.</p>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-blue-100 ml-4 md:ml-8 pl-6 md:pl-10 space-y-6 relative">
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-slate-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-slate-500">1</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Iteración 1:
+                                Instinto Novato</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "¿Qué es la Computación en la Nube (Cloud Computing)?"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-blue-700">2</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">Iteración 2:
+                                Añadiendo Rol</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "<span class="text-blue-600 font-bold">Eres un Catedrático Senior en Tecnologías de la
+                                    Información.</span> Explica qué es la Computación en la Nube."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-300 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-blue-800">3</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Iteración 3:
+                                Definiendo Audiencia</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...Explica qué es la Computación en la Nube <span class="text-blue-700 font-bold">a
+                                    estudiantes de primer año de Enfermería sin conocimientos técnicos previos.</span>"
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-400 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">4</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Iteración 4:
+                                Ajuste de Tono</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...a estudiantes de Enfermería. <span class="text-blue-800 font-bold">Usa un tono
+                                    empático, didáctico y sumamente claro.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">5</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2">Iteración 5:
+                                Puente Cognitivo (Analogía)</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...tono didáctico. <span class="text-indigo-600 font-bold">Emplea una analogía central
+                                    relacionada con el triaje o los expedientes clínicos de un hospital.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-600 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">6</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2">Iteración 6:
+                                Estructuración</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...expedientes clínicos. <span class="text-indigo-700 font-bold">Estructura la
+                                    respuesta en 3 secciones exactas: 1) La Analogía, 2) Cómo funciona realmente, 3)
+                                    Beneficios.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-700 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">7</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2">Iteración 7:
+                                Casuística</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...3) Beneficios. <span class="text-indigo-800 font-bold">Asegúrate de que la sección
+                                    de beneficios mencione explícitamente el acceso remoto a historiales de
+                                    pacientes.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-800 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">8</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2">Iteración 8:
+                                Control Visual</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...historiales de pacientes. <span class="text-indigo-900 font-bold">Usa viñetas
+                                    (bullet points) en las secciones 2 y 3 para facilitar la lectura visual.</span>"
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-blue-900 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">9</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2">Iteración 9:
+                                Restricción Negativa</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...lectura visual. <span class="text-blue-600 font-bold">RESTRICCIÓN MÁXIMA: Prohibido
+                                    usar jerga técnica (como "servidores IaaS", "latencia" o "bases relacionales") sin
+                                    definirlas brevemente.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-indigo-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">10</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-2">Iteración 10: El
+                                Prompt Maestro</h4>
+                            <div class="terminal-block text-sm leading-relaxed mb-4">
+                                <span class="text-blue-400 font-bold">[ROL]:</span> Eres un Catedrático Senior en
+                                Tecnologías de la Información.<br>
+                                <span class="text-blue-400 font-bold">[TAREA]:</span> Explica el concepto de
+                                "Computación en la nube" (Cloud Computing).<br>
+                                <span class="text-blue-400 font-bold">[CONTEXTO]:</span> Tu audiencia son estudiantes de
+                                primer año de Enfermería. Usa un tono empático. Emplea una analogía central relacionada
+                                con los expedientes clínicos de un hospital.<br>
+                                <span class="text-blue-400 font-bold">[FORMATO Y RESTRICCIONES]:</span><br>
+                                - Estructura en 3 secciones: 1) La Analogía Hospitalaria, 2) Cómo funciona realmente, 3)
+                                Beneficios críticos (incluyendo acceso remoto).<br>
+                                - Usa viñetas.<br>
+                                - RESTRICCIÓN MÁXIMA: Prohibido usar jerga técnica sin definirla en menos de 10
+                                palabras.
+                            </div>
+                            <!-- RESULTADO ESPERADO -->
+                            <div
+                                class="bg-indigo-50/70 p-5 rounded-xl border border-indigo-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute left-0 top-0 w-1 h-full bg-indigo-400"></div>
+                                <div class="flex items-center gap-2 mb-3 border-b border-indigo-200/50 pb-2">
+                                    <div class="bg-indigo-100 p-1 rounded-md"><i data-lucide="bot"
+                                            class="w-4 h-4 text-indigo-600"></i></div>
+                                    <span class="text-xs font-bold text-indigo-800 uppercase tracking-wider">Simulación
+                                        de Respuesta Experta (Output)</span>
+                                </div>
+                                <div class="text-sm text-slate-700 space-y-3">
+                                    <p><strong>1) La Analogía Hospitalaria:</strong> Imagina que el archivo de
+                                        expedientes clínicos de tu hospital se llena. En lugar de construir un cuarto
+                                        más grande, contratas a una empresa hiper-segura que guarda todos esos
+                                        expedientes en un archivo infinito fuera de la ciudad. Tú solo necesitas una
+                                        llave (internet) para pedir cualquier expediente al instante desde tu
+                                        consultorio.</p>
+                                    <p><strong>2) Cómo funciona la nube realmente:</strong><br>• No compras computadoras
+                                        gigantes (servidores).<br>• Alquilas espacio en las supercomputadoras de
+                                        empresas como Google o Amazon.<br>• Accedes a esa información mediante internet.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EJEMPLO 2: SISTEMATIZACIÓN DE LITERATURA -->
+                <div class="bg-white p-6 md:p-10 rounded-3xl shadow-lg border border-slate-200 print-break-avoid">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 mb-8">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <div
+                                    class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                                    Investigación Académica</div>
+                                <h3 class="text-2xl font-bold text-slate-800">Sistematización de Literatura</h3>
+                            </div>
+                            <p class="text-slate-500 text-sm max-w-2xl mt-2"><strong class="text-slate-700">Objetivo
+                                    Pedagógico:</strong> Acelerar la revisión de múltiples PDFs. Comparar qué IA
+                                sintetiza mejor grandes volúmenes de datos en tablas sin inventar información.</p>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-emerald-100 ml-4 md:ml-8 pl-6 md:pl-10 space-y-6 relative">
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-slate-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-slate-500">1</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Iteración 1: La
+                                Petición Vaga</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "[Adjunto 5 PDFs] Hazme un resumen de estos textos."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-emerald-700">2</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-2">Iteración 2:
+                                Asignación de Rol</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "<span class="text-emerald-600 font-bold">Actúa como un Asistente de Investigación
+                                    Académica.</span> Haz un resumen de estos 5 PDFs."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-300 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-emerald-800">3</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">Iteración 3:
+                                Foco Contextual</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...Haz un resumen. <span class="text-emerald-700 font-bold">Necesito extraer el valor
+                                    puro de los textos para construir el marco teórico de mi tesis.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-400 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">4</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">Iteración 4:
+                                Control de Tono</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...marco teórico. <span class="text-emerald-800 font-bold">Mantén un rigor académico
+                                    estricto, tono objetivo y neutral.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">5</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">Iteración 5:
+                                Formato Tabular</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...tono objetivo. <span class="text-emerald-900 font-bold">Devuelve los resultados de
+                                    los 5 PDFs en una Tabla Markdown.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-600 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">6</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">Iteración 6:
+                                Parametrización de Columnas</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...en una tabla Markdown <span class="text-teal-700 font-bold">con las columnas:
+                                    [Autor/Año], [Metodología], [Limitaciones], y [Conclusión].</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-700 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">7</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">Iteración 7:
+                                Síntesis Post-Tabla</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...y [Conclusión]. <span class="text-teal-800 font-bold">Debajo de la tabla, redacta un
+                                    párrafo sintetizando en qué discrepan los autores.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-800 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">8</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">Iteración 8:
+                                Control de Longitud</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...en qué discrepan. <span class="text-teal-900 font-bold">Ese párrafo final debe ser
+                                    de máximo 150 palabras para ser conciso.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-emerald-900 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">9</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-emerald-900 uppercase tracking-wider mb-2">Iteración 9:
+                                Anti-Alucinaciones</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...150 palabras. <span class="text-green-600 font-bold">RESTRICCIÓN: Cero
+                                    alucinaciones. Si un documento no menciona sus limitaciones, escribe 'No
+                                    especificado'.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-teal-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">10</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-teal-600 uppercase tracking-wider mb-2">Iteración 10: El
+                                Prompt Maestro</h4>
+                            <div class="terminal-block text-sm leading-relaxed mb-4">
+                                <span class="text-emerald-400 font-bold">[ROL]:</span> Eres un Asistente de
+                                Investigación Académica.<br>
+                                <span class="text-emerald-400 font-bold">[TAREA]:</span> Genera un "Estado del Arte"
+                                condensado de los PDFs adjuntos.<br>
+                                <span class="text-emerald-400 font-bold">[CONTEXTO]:</span> Necesito marco teórico
+                                universitario. Mantén rigor académico, tono objetivo y neutral.<br>
+                                <span class="text-emerald-400 font-bold">[FORMATO Y RESTRICCIONES]:</span><br>
+                                - Tabla Markdown: [Autor/Año], [Metodología], [Limitaciones], [Conclusión
+                                Principal].<br>
+                                - Párrafo final (máx 150 palabras) sintetizando discrepancias.<br>
+                                - RESTRICCIÓN: Si falta el dato, escribe "No especificado en el texto".
+                            </div>
+                            <!-- RESULTADO ESPERADO -->
+                            <div
+                                class="bg-emerald-50/70 p-5 rounded-xl border border-emerald-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute left-0 top-0 w-1 h-full bg-emerald-400"></div>
+                                <div class="flex items-center gap-2 mb-3 border-b border-emerald-200/50 pb-2">
+                                    <div class="bg-emerald-100 p-1 rounded-md"><i data-lucide="bot"
+                                            class="w-4 h-4 text-emerald-600"></i></div>
+                                    <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Simulación
+                                        de Respuesta Experta (Output)</span>
+                                </div>
+                                <div class="text-sm text-slate-700 space-y-3">
+                                    <div class="overflow-x-auto">
+                                        <table
+                                            class="w-full text-xs text-left border-collapse border border-slate-200 bg-white">
+                                            <tr class="bg-slate-50">
+                                                <th class="border p-2">Autor/Año</th>
+                                                <th class="border p-2">Limitaciones</th>
+                                                <th class="border p-2">Conclusión Principal</th>
+                                            </tr>
+                                            <tr>
+                                                <td class="border p-2">Gómez (2025)</td>
+                                                <td class="border p-2">Muestra muy pequeña (n=12)</td>
+                                                <td class="border p-2">La IA reduce la carga cognitiva un 40%.</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="border p-2">Pérez (2024)</td>
+                                                <td class="border p-2 font-bold text-red-500">No especificado en el
+                                                    texto</td>
+                                                <td class="border p-2">Los sesgos algorítmicos aumentan.</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <p><strong>Discrepancias identificadas (112 palabras):</strong> Mientras que Gómez
+                                        sostiene que la adopción de estas herramientas incrementa la productividad neta
+                                        de los estudiantes sin afectar la calidad de aprendizaje, Pérez argumenta de
+                                        forma opuesta, afirmando que...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EJEMPLO 3: DISEÑO DE PROMPTS (METAPROMPTING) -->
+                <div class="bg-white p-6 md:p-10 rounded-3xl shadow-lg border border-slate-200 print-break-avoid">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 mb-8">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <div
+                                    class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                                    Desarrollo Tecnológico</div>
+                                <h3 class="text-2xl font-bold text-slate-800">Metaprompting (IA diseñando para IA)</h3>
+                            </div>
+                            <p class="text-slate-500 text-sm max-w-2xl mt-2"><strong class="text-slate-700">Objetivo
+                                    Pedagógico:</strong> Usar la IA para que diseñe instrucciones profesionales
+                                infinitamente mejores de las que un humano principiante podría crear desde cero.</p>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-purple-100 ml-4 md:ml-8 pl-6 md:pl-10 space-y-6 relative">
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-slate-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-slate-500">1</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Iteración 1: La
+                                Idea Cruda</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "Escribe un prompt para hacer una exposición de ciberseguridad."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-purple-700">2</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-600 uppercase tracking-wider mb-2">Iteración 2: Rol
+                                Experto</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "<span class="text-purple-600 font-bold">Eres un Ingeniero de Prompts experto de
+                                    OpenAI.</span> Escribe un prompt para exposición..."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-300 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-purple-800">3</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-700 uppercase tracking-wider mb-2">Iteración 3:
+                                Definición del "Target"</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...escribe el mejor prompt posible <span class="text-purple-700 font-bold">que yo pueda
+                                    copiar y pegar en otro modelo de IA.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-400 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">4</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-800 uppercase tracking-wider mb-2">Iteración 4:
+                                Contexto Operativo</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...pegar en otra IA. <span class="text-purple-800 font-bold">La exposición final será
+                                    para estudiantes universitarios de primer año.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">5</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-800 uppercase tracking-wider mb-2">Iteración 5:
+                                Requerimientos Específicos</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...estudiantes de primer año. <span class="text-purple-900 font-bold">El prompt debe
+                                    obligar a la IA a darme la estructura exacta, tiempos de habla y guion
+                                    visual.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-600 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">6</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-800 uppercase tracking-wider mb-2">Iteración 6:
+                                Formato Limpio</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...guion visual. <span class="text-fuchsia-600 font-bold">Entrega únicamente el prompt
+                                    final dentro de un bloque de código para copiarlo fácilmente.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-700 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">7</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-800 uppercase tracking-wider mb-2">Iteración 7:
+                                Imposición de Pilares</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...bloque de código. <span class="text-fuchsia-700 font-bold">El prompt que diseñes
+                                    debe contener explícitamente las etiquetas: [ROL], [TAREA] y [CONTEXTO].</span>"
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-800 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">8</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-800 uppercase tracking-wider mb-2">Iteración 8:
+                                Formato Detallado</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...y [CONTEXTO]. <span class="text-fuchsia-800 font-bold">Añade también la etiqueta
+                                    [FORMATO DE SALIDA].</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-purple-900 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">9</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-purple-900 uppercase tracking-wider mb-2">Iteración 9:
+                                Interacción Humana</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...[FORMATO DE SALIDA]. <span class="text-fuchsia-900 font-bold">Incluye en el prompt
+                                    una orden para que la otra IA sugiera 2 dinámicas interactivas con el
+                                    público.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-fuchsia-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">10</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-fuchsia-600 uppercase tracking-wider mb-2">Iteración 10:
+                                El Prompt Maestro</h4>
+                            <div class="terminal-block text-sm leading-relaxed mb-4">
+                                <span class="text-purple-400 font-bold">[ROL]:</span> Eres un Ingeniero de Prompts de
+                                OpenAI.<br>
+                                <span class="text-purple-400 font-bold">[TAREA]:</span> Escribe el MEJOR prompt para que
+                                otra IA me diseñe una exposición de Ciberseguridad.<br>
+                                <span class="text-purple-400 font-bold">[CONTEXTO]:</span> Exposición para estudiantes
+                                1er año.<br>
+                                <span class="text-purple-400 font-bold">[FORMATO Y RESTRICCIONES]:</span><br>
+                                - Entrega solo el prompt en bloque de código.<br>
+                                - El prompt que generes debe usar las etiquetas [ROL], [TAREA], [CONTEXTO],
+                                [FORMATO].<br>
+                                - Asegúrate de pedir a la IA que estructure tiempos, guion visual y 2 dinámicas
+                                interactivas.
+                            </div>
+                            <!-- RESULTADO ESPERADO -->
+                            <div
+                                class="bg-fuchsia-50/70 p-5 rounded-xl border border-fuchsia-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute left-0 top-0 w-1 h-full bg-fuchsia-400"></div>
+                                <div class="flex items-center gap-2 mb-3 border-b border-fuchsia-200/50 pb-2">
+                                    <div class="bg-fuchsia-100 p-1 rounded-md"><i data-lucide="bot"
+                                            class="w-4 h-4 text-fuchsia-600"></i></div>
+                                    <span class="text-xs font-bold text-fuchsia-800 uppercase tracking-wider">Simulación
+                                        de Respuesta Experta (Output)</span>
+                                </div>
+                                <div
+                                    class="text-sm text-slate-700 space-y-3 font-mono bg-slate-800 text-slate-200 p-4 rounded-lg">
+                                    [ROL]: Actúa como Especialista en Ciberseguridad Educativa.<br>
+                                    [TAREA]: Diseña el guion para una charla de 20 min.<br>
+                                    [CONTEXTO]: Audiencia de 18 años, propensos a riesgos en redes sociales.<br>
+                                    [FORMATO]: Tabla con (Minuto, Slide Visual, Guion Hablado). Al final, diseña 2
+                                    "Juegos de Phishing" rápidos para que el público participe usando sus celulares.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EJEMPLO 4: PROTOTIPADO RÁPIDO -->
+                <div class="bg-white p-6 md:p-10 rounded-3xl shadow-lg border border-slate-200 print-break-avoid">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 mb-8">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <div
+                                    class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                                    Programación</div>
+                                <h3 class="text-2xl font-bold text-slate-800">Prototipado Web Rápido (MVP)</h3>
+                            </div>
+                            <p class="text-slate-500 text-sm max-w-2xl mt-2"><strong class="text-slate-700">Objetivo
+                                    Pedagógico:</strong> Generación de código funcional y encapsulado a partir de
+                                lenguaje natural bien estructurado con restricciones técnicas.</p>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-orange-100 ml-4 md:ml-8 pl-6 md:pl-10 space-y-6 relative">
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-slate-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-slate-500">1</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Iteración 1:
+                                Petición Pobre</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "Haz un código para registrar asistencia."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-orange-700">2</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">Iteración 2: Rol
+                                Técnico</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "<span class="text-orange-600 font-bold">Actúa como Desarrollador Senior.</span> Escribe
+                                el código para un sistema web de asistencia."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-300 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-orange-800">3</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-700 uppercase tracking-wider mb-2">Iteración 3:
+                                Stack Tecnológico</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...sistema de asistencia. <span class="text-orange-700 font-bold">Usa HTML, CSS y
+                                    Vanilla JavaScript.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-400 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">4</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-700 uppercase tracking-wider mb-2">Iteración 4:
+                                Contexto de Negocio</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...JavaScript. <span class="text-orange-800 font-bold">El sistema es un MVP para un
+                                    profesor universitario. Debe ser intuitivo y rápido.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">5</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-800 uppercase tracking-wider mb-2">Iteración 5:
+                                Restricción de Arquitectura</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...intuitivo y rápido. <span class="text-orange-900 font-bold">No debe requerir
+                                    backend. Escribe todo en UN SOLO ARCHIVO HTML.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-600 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">6</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-800 uppercase tracking-wider mb-2">Iteración 6: UI
+                                Framework</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...en un solo archivo. <span class="text-red-700 font-bold">Usa TailwindCSS vía CDN
+                                    para que el diseño sea moderno y responsive.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-700 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">7</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-800 uppercase tracking-wider mb-2">Iteración 7:
+                                Funcionalidades Core</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...diseño moderno. <span class="text-red-800 font-bold">El sistema debe tener: Input de
+                                    nombre, Botón Registrar y Tabla dinámica.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-800 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">8</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-800 uppercase tracking-wider mb-2">Iteración 8:
+                                Datos de Salida</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...Tabla dinámica. <span class="text-red-900 font-bold">La tabla debe mostrar las
+                                    columnas Nombre, Fecha y Hora exacta automática.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-orange-900 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">9</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-900 uppercase tracking-wider mb-2">Iteración 9:
+                                Persistencia de Datos</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...Hora exacta. <span class="text-orange-600 font-bold">Usa LocalStorage en JS para que
+                                    los datos de la tabla no se borren si recargo la página.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-red-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">10</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-orange-600 uppercase tracking-wider mb-2">Iteración 10: El
+                                Prompt Maestro</h4>
+                            <div class="terminal-block text-sm leading-relaxed mb-4">
+                                <span class="text-orange-400 font-bold">[ROL]:</span> Eres un Desarrollador Full-Stack
+                                Senior.<br>
+                                <span class="text-orange-400 font-bold">[TAREA]:</span> Escribe el código para un
+                                sistema web de Registro de Asistencia.<br>
+                                <span class="text-orange-400 font-bold">[CONTEXTO]:</span> MVP para un profesor
+                                universitario. Sin backend.<br>
+                                <span class="text-orange-400 font-bold">[FORMATO Y RESTRICCIONES]:</span><br>
+                                - TODO en UN SOLO ARCHIVO HTML.<br>
+                                - Usa TailwindCSS vía CDN y Vanilla JS.<br>
+                                - Funciones: Input nombre, Botón Registrar, Tabla (Nombre, Fecha, Hora automática).<br>
+                                - Obligatorio: Usa LocalStorage para persistencia de datos.
+                            </div>
+                            <!-- RESULTADO ESPERADO -->
+                            <div
+                                class="bg-orange-50/70 p-5 rounded-xl border border-orange-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute left-0 top-0 w-1 h-full bg-orange-400"></div>
+                                <div class="flex items-center gap-2 mb-3 border-b border-orange-200/50 pb-2">
+                                    <div class="bg-orange-100 p-1 rounded-md"><i data-lucide="bot"
+                                            class="w-4 h-4 text-orange-600"></i></div>
+                                    <span class="text-xs font-bold text-orange-800 uppercase tracking-wider">Simulación
+                                        de Respuesta Experta (Output)</span>
+                                </div>
+                                <div class="text-sm text-slate-700 space-y-3">
+                                    <p>Aquí tienes el archivo <code>index.html</code> completo y funcional. Solo
+                                        cópialo, guárdalo y ábrelo en tu navegador:</p>
+                                    <div
+                                        class="bg-slate-800 p-3 rounded-lg font-mono text-xs text-slate-300 overflow-hidden h-24 relative">
+                                        &lt;!DOCTYPE html&gt;<br>
+                                        &lt;html lang="es"&gt;<br>
+                                        &lt;head&gt;<br>
+                                        &lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;<br>
+                                        &lt;!-- LocalStorage logic included --&gt;
+                                        <div
+                                            class="absolute bottom-0 w-full h-12 bg-gradient-to-t from-slate-800 to-transparent">
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-emerald-600 font-bold mt-2"><i data-lucide="check"
+                                            class="w-4 h-4 inline mr-1"></i> MVP listo para usarse en el aula sin
+                                        servidores.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EJEMPLO 5: PENSAMIENTO CRÍTICO -->
+                <div class="bg-white p-6 md:p-10 rounded-3xl shadow-lg border border-slate-200 print-break-avoid">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 mb-8">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <div
+                                    class="bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                                    Pensamiento Crítico y Ética</div>
+                                <h3 class="text-2xl font-bold text-slate-800">El Abogado del Diablo Académico</h3>
+                            </div>
+                            <p class="text-slate-500 text-sm max-w-2xl mt-2"><strong class="text-slate-700">Objetivo
+                                    Pedagógico:</strong> Someter un borrador propio al escrutinio implacable de la IA
+                                para mitigar sesgos de confirmación antes de entregar el trabajo final.</p>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-rose-100 ml-4 md:ml-8 pl-6 md:pl-10 space-y-6 relative">
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-slate-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-slate-500">1</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Iteración 1:
+                                Petición Pasiva</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "¿La IA reemplazará a los profesores universitarios?"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-200 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-rose-700">2</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-2">Iteración 2: Rol
+                                Analítico</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "<span class="text-rose-600 font-bold">Actúa como Filósofo de la Educación.</span>
+                                Analiza si la IA reemplazará a los docentes."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-300 border-4 border-white shadow-sm flex items-center justify-center">
+                                <span class="text-[10px] font-bold text-rose-800">3</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">Iteración 3:
+                                Postura Dialéctica</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...Actúa también <span class="text-rose-700 font-bold">como el 'Abogado del Diablo'.
+                                    Destruye la premisa</span> de que serán reemplazados en 10 años."</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-400 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">4</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider mb-2">Iteración 4:
+                                Exigencia de Nivel</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...Destruye la premisa. <span class="text-rose-800 font-bold">Quiero un análisis
+                                    profundo, incómodo y libre de clichés básicos.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">5</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider mb-2">Iteración 5:
+                                Orientación Argumentativa</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...libre de clichés. <span class="text-red-600 font-bold">Desafía el optimismo ciego
+                                    tecnológico, pero también ataca el proteccionismo conservador de las
+                                    universidades.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-600 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">6</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider mb-2">Iteración 6:
+                                Definición del Tono</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...de las universidades. <span class="text-red-700 font-bold">Usa un tono sumamente
+                                    incisivo y riguroso.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-700 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">7</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider mb-2">Iteración 7:
+                                Estructura de Salida</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...tono incisivo. <span class="text-red-800 font-bold">Estructura en: 1) El argumento
+                                    fuerte a favor, 2) La falacia oculta de ese argumento, 3) El riesgo ético
+                                    real.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-800 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">8</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-rose-800 uppercase tracking-wider mb-2">Iteración 8:
+                                Anclaje Científico</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...El riesgo ético real. <span class="text-red-900 font-bold">Emplea al menos una
+                                    referencia a un marco filosófico o sociológico conocido para dar peso al
+                                    debate.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-rose-900 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">9</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-red-900 uppercase tracking-wider mb-2">Iteración 9:
+                                Restricción Anticomplaciente</h4>
+                            <div
+                                class="bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-600">
+                                "...marco filosófico. <span class="text-pink-600 font-bold">RESTRICCIÓN MÁXIMA: Evita a
+                                    toda costa conclusiones tibias como 'la IA es solo una herramienta que nos
+                                    complementa'. Toma una postura firme.</span>"</div>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute -left-[35px] md:-left-[51px] top-1 w-6 h-6 rounded-full bg-pink-500 border-4 border-white shadow-sm flex items-center justify-center text-white">
+                                <span class="text-[10px] font-bold">10</span>
+                            </div>
+                            <h4 class="text-xs font-bold text-pink-600 uppercase tracking-wider mb-2">Iteración 10: El
+                                Prompt Maestro</h4>
+                            <div class="terminal-block text-sm leading-relaxed mb-4">
+                                <span class="text-rose-400 font-bold">[ROL]:</span> Actúa como el "Abogado del Diablo" y
+                                un Filósofo de la Educación.<br>
+                                <span class="text-rose-400 font-bold">[TAREA]:</span> Analiza y debate la premisa: "La
+                                IA reemplazará a los docentes universitarios en 10 años".<br>
+                                <span class="text-rose-400 font-bold">[CONTEXTO]:</span> Análisis incómodo y sin
+                                clichés. Ataca el optimismo ciego tecnológico y el conservadurismo académico. Tono
+                                incisivo.<br>
+                                <span class="text-rose-400 font-bold">[FORMATO Y RESTRICCIONES]:</span><br>
+                                - Estructura: 1) Argumento a favor, 2) La falacia oculta, 3) Riesgo ético
+                                silenciado.<br>
+                                - Usa una referencia filosófica real.<br>
+                                - RESTRICCIÓN MÁXIMA: Cero conclusiones tibias (ej. "es solo una herramienta"). Postura
+                                firme requerida.
+                            </div>
+                            <!-- RESULTADO ESPERADO -->
+                            <div
+                                class="bg-rose-50/70 p-5 rounded-xl border border-rose-100 shadow-sm relative overflow-hidden">
+                                <div class="absolute left-0 top-0 w-1 h-full bg-rose-400"></div>
+                                <div class="flex items-center gap-2 mb-3 border-b border-rose-200/50 pb-2">
+                                    <div class="bg-rose-100 p-1 rounded-md"><i data-lucide="bot"
+                                            class="w-4 h-4 text-rose-600"></i></div>
+                                    <span class="text-xs font-bold text-rose-800 uppercase tracking-wider">Simulación de
+                                        Respuesta Experta (Output)</span>
+                                </div>
+                                <div class="text-sm text-slate-700 space-y-3">
+                                    <p><strong>1. El Argumento a Favor:</strong> Las IAs modernas personalizan el
+                                        aprendizaje a escala masiva, respondiendo dudas a las 3 AM con paciencia
+                                        infinita. Operativamente, la IA es el transmisor de información perfecto.</p>
+                                    <p><strong>2. La Falacia Oculta:</strong> Asumir que la educación superior es mera
+                                        "transmisión de información". Basándonos en la <em>Teoría de la Acción
+                                            Comunicativa de Habermas</em>, el aula no transfiere datos; construye
+                                        intersubjetividad y pensamiento crítico a través de la fricción humana. La IA es
+                                        complaciente; un buen docente es disruptivo.</p>
+                                    <p><strong>3. El Riesgo Ético Silenciado:</strong> Las universidades no cerrarán por
+                                        la IA, sino que se bifurcarán en clases sociales: las élites pagarán por
+                                        docentes humanos que enseñen a pensar y desafiar sistemas, mientras que las
+                                        clases bajas recibirán IAs automatizadas que los entrenarán para obedecer y
+                                        estandarizarse. La IA no reemplaza al docente, <em>comoditiza la educación
+                                            barata</em>.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. BATALLA DE IA (Actividad en Clase) -->
+        <section id="batalla" class="mb-24 fade-in-up">
+            <div
+                class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-8 md:p-12 shadow-xl border border-slate-700 print-break-avoid text-white text-center">
+                <i data-lucide="swords" class="w-16 h-16 mx-auto mb-4 text-amber-400"></i>
+                <h2 class="text-4xl font-black mb-4">Batalla de IA <span
+                        class="text-xl font-normal text-slate-400 block mt-2">Actividad en Clase</span></h2>
+                <p class="text-slate-300 max-w-2xl mx-auto mb-10">En grupos, inserten el mismo prompt en ChatGPT y en
+                    Gemini simultáneamente. Utilicen los siguientes criterios para declarar un ganador para cada caso.
+                </p>
+
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div
+                        class="bg-white/10 backdrop-blur p-4 rounded-xl border border-white/10 hover:-translate-y-1 transition-transform">
+                        <i data-lucide="eye" class="w-6 h-6 mx-auto mb-2 text-cyan-400"></i>
+                        <h4 class="font-bold text-sm">Claridad</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">¿Es fácil de leer y entender?</p>
+                    </div>
+                    <div
+                        class="bg-white/10 backdrop-blur p-4 rounded-xl border border-white/10 hover:-translate-y-1 transition-transform">
+                        <i data-lucide="palette" class="w-6 h-6 mx-auto mb-2 text-pink-400"></i>
+                        <h4 class="font-bold text-sm">Creatividad</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">¿Usa ejemplos originales?</p>
+                    </div>
+                    <div
+                        class="bg-white/10 backdrop-blur p-4 rounded-xl border border-white/10 hover:-translate-y-1 transition-transform">
+                        <i data-lucide="layers" class="w-6 h-6 mx-auto mb-2 text-emerald-400"></i>
+                        <h4 class="font-bold text-sm">Profundidad</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">¿Evita quedarse en lo superficial?</p>
+                    </div>
+                    <div
+                        class="bg-white/10 backdrop-blur p-4 rounded-xl border border-white/10 hover:-translate-y-1 transition-transform">
+                        <i data-lucide="check-square" class="w-6 h-6 mx-auto mb-2 text-amber-400"></i>
+                        <h4 class="font-bold text-sm">Utilidad</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">¿Resuelve el problema real?</p>
+                    </div>
+                    <div
+                        class="bg-white/10 backdrop-blur p-4 rounded-xl border border-white/10 hover:-translate-y-1 transition-transform col-span-2 md:col-span-1">
+                        <i data-lucide="target" class="w-6 h-6 mx-auto mb-2 text-purple-400"></i>
+                        <h4 class="font-bold text-sm">Precisión</h4>
+                        <p class="text-[10px] text-slate-400 mt-1">¿Tiene alucinaciones o errores?</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. CUÁNDO USAR CADA HERRAMIENTA -->
+        <section id="cuando-usar" class="mb-24 fade-in-up">
+            <h2 class="text-3xl font-bold text-slate-900 mb-8 text-center">Toma de Decisiones: ¿Qué IA usarías?</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 print-break-avoid">
+                <!-- Tarjeta -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center border-b pb-2"><i data-lucide="book-open"
+                            class="w-5 h-5 mr-2 text-slate-400"></i> Analizar una Tesis entera (200 págs)</h4>
+                    <p class="text-sm text-slate-600 mb-4">Necesitas que la IA lea y cruce datos de documentos gigantes
+                        sin olvidar el contexto inicial.</p>
+                    <div
+                        class="bg-indigo-50 text-indigo-700 font-bold px-3 py-2 rounded-lg text-sm flex items-center justify-center border border-indigo-100">
+                        <i data-lucide="sparkles" class="w-4 h-4 mr-2"></i> Usa Gemini
+                    </div>
+                </div>
+                <!-- Tarjeta -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center border-b pb-2"><i
+                            data-lucide="calculator" class="w-5 h-5 mr-2 text-slate-400"></i> Análisis de Datos / Excel
+                    </h4>
+                    <p class="text-sm text-slate-600 mb-4">Tienes un dataset crudo, necesitas generar gráficos
+                        estadísticos y limpieza de variables complejas.</p>
+                    <div
+                        class="bg-emerald-50 text-emerald-700 font-bold px-3 py-2 rounded-lg text-sm flex items-center justify-center border border-emerald-100">
+                        <i data-lucide="message-square" class="w-4 h-4 mr-2"></i> Usa ChatGPT
+                    </div>
+                </div>
+                <!-- Tarjeta -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center border-b pb-2"><i data-lucide="search"
+                            class="w-5 h-5 mr-2 text-slate-400"></i> Investigación de Noticias (Hoy)</h4>
+                    <p class="text-sm text-slate-600 mb-4">Necesitas el PIB actualizado de un país o buscar eventos que
+                        acaban de ocurrir en la web.</p>
+                    <div
+                        class="bg-indigo-50 text-indigo-700 font-bold px-3 py-2 rounded-lg text-sm flex items-center justify-center border border-indigo-100">
+                        <i data-lucide="sparkles" class="w-4 h-4 mr-2"></i> Usa Gemini
+                    </div>
+                </div>
+                <!-- Tarjeta -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center border-b pb-2"><i data-lucide="pen-tool"
+                            class="w-5 h-5 mr-2 text-slate-400"></i> Brainstorming y Creatividad</h4>
+                    <p class="text-sm text-slate-600 mb-4">Lluvia de ideas, corrección de estilo humano, analogías
+                        empáticas o diseño de dinámicas.</p>
+                    <div
+                        class="bg-emerald-50 text-emerald-700 font-bold px-3 py-2 rounded-lg text-sm flex items-center justify-center border border-emerald-100">
+                        <i data-lucide="message-square" class="w-4 h-4 mr-2"></i> Usa ChatGPT
+                    </div>
+                </div>
+                <!-- Tarjeta -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover-card">
+                    <h4 class="font-bold text-slate-800 mb-3 flex items-center border-b pb-2"><i data-lucide="mail"
+                            class="w-5 h-5 mr-2 text-slate-400"></i> Automatización Workspace</h4>
+                    <p class="text-sm text-slate-600 mb-4">Exportar el ensayo directamente a Google Docs, buscar en tus
+                        correos o crear tablas en Sheets.</p>
+                    <div
+                        class="bg-indigo-50 text-indigo-700 font-bold px-3 py-2 rounded-lg text-sm flex items-center justify-center border border-indigo-100">
+                        <i data-lucide="sparkles" class="w-4 h-4 mr-2"></i> Usa Gemini
+                    </div>
+                </div>
+                <!-- Tarjeta -->
+                <div
+                    class="bg-slate-100 p-5 rounded-2xl shadow-sm border border-slate-200 hover-card flex flex-col justify-center items-center text-center">
+                    <p class="text-slate-600 font-bold text-lg mb-2">Conclusión Operativa</p>
+                    <p class="text-slate-500 font-medium text-sm">Los profesionales no se casan con una herramienta.
+                        Eligen el modelo adecuado según el problema a resolver.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. CONCLUSIÓN FINAL -->
+        <section id="conclusion" class="mb-10 fade-in-up">
+            <div
+                class="bg-white rounded-3xl p-8 md:p-16 text-center shadow-lg border border-slate-200 print-break-avoid">
+                <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="brain" class="w-10 h-10 text-indigo-600"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6">El pensamiento crítico es tu mayor
+                    ventaja</h2>
+
+                <div class="text-lg text-slate-600 max-w-3xl mx-auto space-y-4 mb-8">
+                    <p>La IA no reemplaza el pensamiento humano; reemplaza la ejecución repetitiva.</p>
+                    <p>Cualquiera puede escribir un prompt, pero <strong>solo un profesional con criterio</strong> puede
+                        evaluar si la respuesta de la máquina es éticamente correcta, factualmente precisa y
+                        contextualmente útil.</p>
+                </div>
+
+                <div
+                    class="inline-flex bg-gradient-to-r from-emerald-50 to-blue-50 border border-slate-200 px-6 py-4 rounded-xl shadow-sm items-center">
+                    <i data-lucide="shield-alert" class="w-6 h-6 text-slate-700 mr-3"></i>
+                    <span class="font-bold text-slate-800">Usa la IA como tu asistente, nunca como tu reemplazo.</span>
+                </div>
+            </div>
+
+            <footer class="text-center text-slate-400 text-sm mt-12 pb-6 print-break-avoid">
+                <p>Clase Universitaria de Diseño de Prompts e IA Generativa &copy;
+                    <script>document.write(new Date().getFullYear())</script>
+                </p>
+            </footer>
+        </section>
+
+    </main>
+
+    <!-- Botón flotante PDF para móviles -->
+    <button onclick="window.print()"
+        class="no-print lg:hidden fixed bottom-6 right-6 bg-slate-800 text-white p-4 rounded-full shadow-2xl hover:-translate-y-1 transition-transform z-50">
+        <i data-lucide="printer" class="w-6 h-6"></i>
+    </button>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            // Lógica Menú Móvil
+            const sidebar = document.getElementById('sidebar');
+            const openSidebarBtn = document.getElementById('openSidebar');
+            const closeSidebarBtn = document.getElementById('closeSidebar');
+
+            openSidebarBtn.addEventListener('click', () => {
+                sidebar.classList.remove('-translate-x-full');
+            });
+
+            closeSidebarBtn.addEventListener('click', () => {
+                sidebar.classList.add('-translate-x-full');
+            });
+
+            // Cerrar menú al hacer clic en enlaces en móviles
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 1024) {
+                        sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+
+            // Lógica Intersección (Fade In y Resaltado Navbar)
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '-20% 0px -60% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Animación Fade In
+                        entry.target.classList.add('visible');
+
+                        // Resaltado de la navegación
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('bg-slate-100', 'text-slate-900', 'font-bold');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('bg-slate-100', 'text-slate-900', 'font-bold');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+
+</html>
